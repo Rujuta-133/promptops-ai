@@ -1,10 +1,11 @@
 from fastapi.testclient import TestClient
-from backend.main import app
-
-client = TestClient(app)
 
 
-def test_create_prompt():
+
+
+def test_create_prompt(test_app):
+    
+    client = TestClient(test_app)
     payload = {
         "name": "Test Assistant",
         "description": "A test prompt",
@@ -27,7 +28,9 @@ def test_create_prompt():
     assert data["initial_version"]["version_number"] == 1
 
 
-def test_create_prompt_missing_content():
+def test_create_prompt_missing_content(test_app):
+
+    client = TestClient(test_app)
     payload = {
         "name": "Invalid Assistant",
         "description": "Missing content",

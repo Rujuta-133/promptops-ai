@@ -1,15 +1,30 @@
 from logging.config import fileConfig
 
 from alembic import context
+import os
 
 from backend.database.base import Base
 from backend.models.prompt import Prompt
 from backend.models.prompt_version import PromptVersion
-from backend.database.config import engine
+from sqlalchemy import create_engine
+
+from backend.database.config import database_url as dev_database_url
+from backend.database.test_database import db_test_url
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+
+db_target = os.getenv("PROMPTOPS_DB_TARGET", "dev")
+
+if db_target == "dev":
+    database_url = dev_database_url
+elif db_target == "test":
+    database_url = db_test_url
+else:
+    raise ValueError(f"Unknown database target: {db_target}")
+
+
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -33,7 +48,7 @@ def run_migrations_offline() -> None:
     the application's existing database engine.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+    url = database_url
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -53,7 +68,9 @@ def run_migrations_online() -> None:
 
     """
 
-    with engine.connect() as connection:
+    migration_engine = create_engine(database_url)
+
+    with migration_engine.connect() as connection:
         context.configure(
             connection=connection, target_metadata=target_metadata
         )

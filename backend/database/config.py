@@ -8,8 +8,10 @@ db_name = os.getenv('POSTGRES_DB')
 db_username = os.getenv('POSTGRES_USER')
 db_password = os.getenv('POSTGRES_PASSWORD')
 
-if db_name is None or db_username is None or db_password is None:
-    raise ValueError("Specify all the database config values")
+
+
+if not all([db_name, db_username, db_password]):
+    raise ValueError("Database configuration is incomplete. Check POSTGRES_TEST_DB, POSTGRES_USER and POSTGRES_PASSWORD in .env")
 
 database_url = URL.create(
     drivername="postgresql+psycopg",
