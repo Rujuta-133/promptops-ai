@@ -9,7 +9,7 @@ from backend.models.prompt_version import PromptVersion
 from sqlalchemy import create_engine
 
 from backend.database.config import database_url as dev_database_url
-from backend.database.test_database import db_test_url
+from backend.database.testing_database import db_test_url
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

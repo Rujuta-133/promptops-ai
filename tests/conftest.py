@@ -1,7 +1,7 @@
 import pytest
 from backend.main import app
 from backend.database.session import get_db
-from backend.database.test_database import override_get_db
+from backend.database.testing_database import override_get_db
 
 
 @pytest.fixture
