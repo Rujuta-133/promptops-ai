@@ -28,3 +28,19 @@ class PromptListResponse(BaseModel):
     current_version: int
     created_at: datetime
     updated_at: datetime
+
+class VersionDetails(BaseModel):
+    id: UUID
+    version_number: int
+    content: str
+    variables: list[str]
+    created_at: datetime
+
+class PromptOverview(BaseModel):
+    id: UUID
+    name: str 
+    description: str | None
+    status: str 
+    created_at: datetime
+    updated_at: datetime
+    latest_version: VersionDetails
