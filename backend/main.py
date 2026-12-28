@@ -1,12 +1,15 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from backend.schemas.prompt import (
     PromptCreate, 
     PromptResponse, 
     PromptVersionResponse,
-    PromptListResponse)
+    PromptListResponse,
+    VersionDetails,
+    PromptOverview)
 from backend.database.session import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
+from uuid import UUID
 
 from backend.models.prompt import Prompt
 from backend.models.prompt_version import PromptVersion
@@ -77,6 +80,39 @@ def get_prompts(db: Session = Depends(get_db)):
         updated_at=prompt_object.updated_at
     )
 
-    response.append(prompt_response)
+        response.append(prompt_response)
 
     return response
+
+@app.get("/prompts/{prompt_id}", response_model=PromptOverview)
+def get_prompt_by_id(prompt_id: UUID, db: Session = Depends(get_db)):
+    query = select(Prompt).where(Prompt.id == prompt_id)
+
+    
+    result = db.execute(query).scalar_one_or_none()
+
+    if result is None:
+        raise HTTPException(status_code=404, detail="Prompt not found")
+    
+    latest_version = select(PromptVersion).where(PromptVersion.prompt_id == prompt_id).order_by(PromptVersion.version_number.desc()).limit(1)
+
+    version = db.execute(latest_version).scalar_one_or_none()
+
+    if version is None:
+        raise HTTPException(status_code=404, detail="No versions found for this prompt")
+
+    return PromptOverview(
+    id=result.id,
+    name=result.name,
+    description=result.description,
+    status=result.status,
+    created_at=result.created_at,
+    updated_at=result.updated_at,
+    latest_version=VersionDetails(
+        id=version.id,
+        version_number=version.version_number,
+        content=version.content,
+        variables=version.variables,
+        created_at=version.created_at
+    )
+)
