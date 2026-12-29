@@ -44,3 +44,7 @@ class PromptOverview(BaseModel):
     created_at: datetime
     updated_at: datetime
     latest_version: VersionDetails
+
+class PromptVersionCreate(BaseModel):
+    content: str 
+    variables: list[str] = Field(default_factory=list)

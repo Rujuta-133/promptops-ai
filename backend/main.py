@@ -5,7 +5,9 @@ from backend.schemas.prompt import (
     PromptVersionResponse,
     PromptListResponse,
     VersionDetails,
-    PromptOverview)
+    PromptOverview,
+    PromptVersionCreate
+    )
 from backend.database.session import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
@@ -116,3 +118,41 @@ def get_prompt_by_id(prompt_id: UUID, db: Session = Depends(get_db)):
         created_at=version.created_at
     )
 )
+
+
+@app.post("/prompts/{prompt_id}/versions", response_model=VersionDetails)
+def create_prompt_version(prompt_id: UUID, prompt_version: PromptVersionCreate, db: Session = Depends(get_db)):
+    query = select(Prompt).where(Prompt.id == prompt_id)
+    
+        
+    result = db.execute(query).scalar_one_or_none()
+    
+    if result is None:
+        raise HTTPException(status_code=404, detail="Prompt not found")
+
+    max_version_number = select(func.max(PromptVersion.version_number)).where(PromptVersion.prompt_id == prompt_id)
+
+    version_number = db.execute(max_version_number).scalar_one_or_none()
+    
+    if version_number is None:
+        raise HTTPException(status_code=404, detail="No versions found for this prompt")
+
+    new_version_number = version_number + 1
+
+    promptversion_object = PromptVersion(version_number = new_version_number, content = prompt_version.content, variables = prompt_version.variables, prompt_id = prompt_id)
+
+    try:
+        db.add(promptversion_object)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return VersionDetails(
+        id = promptversion_object.id,
+        version_number = promptversion_object.version_number,
+        content = promptversion_object.content,
+        variables = promptversion_object.variables,
+        created_at = promptversion_object.created_at
+        )
+
