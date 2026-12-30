@@ -156,3 +156,20 @@ def create_prompt_version(prompt_id: UUID, prompt_version: PromptVersionCreate, 
         created_at = promptversion_object.created_at
         )
 
+
+@app.get("/prompts/{prompt_id}/versions", response_model=list[VersionDetails])
+def get_versions_by_prompt_id(prompt_id: UUID, db: Session = Depends(get_db)):
+
+    prompt_query = select(Prompt).where(Prompt.id == prompt_id)
+
+    prompt = db.execute(prompt_query).scalar_one_or_none()
+
+    if prompt is None:
+        raise HTTPException(status_code=404, detail="Prompt not found")
+
+    version_query = select(PromptVersion).where(PromptVersion.prompt_id == prompt_id).order_by(PromptVersion.version_number)
+
+    versions = db.execute(version_query).scalars().all()
+
+    return versions
+
