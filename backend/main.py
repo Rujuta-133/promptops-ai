@@ -173,3 +173,15 @@ def get_versions_by_prompt_id(prompt_id: UUID, db: Session = Depends(get_db)):
 
     return versions
 
+
+@app.get("/prompts/{prompt_id}/versions/{version_id}", response_model=VersionDetails)
+def get_promptversion_by_version_id(prompt_id: UUID, version_id: UUID, db: Session = Depends(get_db)):
+
+    version_query = select(PromptVersion).where(PromptVersion.prompt_id == prompt_id,PromptVersion.id==version_id)
+
+    version_result = db.execute(version_query).scalar_one_or_none()
+
+    if version_result is None:
+        raise HTTPException(status_code=404, detail="Prompt version not found")
+
+    return version_result
